@@ -113,3 +113,26 @@ jobs:
             /tmp/koffee-ui.xml
             /tmp/koffee-ocr.txt
           if-no-files-found: ignore
+
+  android-upgrade-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable emulator acceleration
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Verify signed upgrade preserves data
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: python3 tests/android_upgrade.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-upgrade-diagnostics
+          path: /tmp/koffee-upgrade/
+          if-no-files-found: ignore
