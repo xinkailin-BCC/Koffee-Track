@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
+                if ("data".equals(uri.getScheme()) && uri.toString().startsWith("data:image/")) return null;
                 if (!"https".equals(uri.getScheme()) || !"app.koffeetrack.local".equals(uri.getHost())) return blocked();
                 String path = uri.getPath();
                 if (path == null || path.equals("/")) path = "/index.html";
