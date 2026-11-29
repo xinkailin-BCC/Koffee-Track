@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise a real signed v1 -> v1.1 install without touching a user's device."""
+"""Exercise signed v1 -> v1.1 -> v1.2 updates without touching a user's device."""
 import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 P='app.koffeetrack.mobile'; OUT='/tmp/koffee-upgrade';os.makedirs(OUT,exist_ok=True)
 def adb(*args):return subprocess.check_output(['adb',*map(str,args)],stderr=subprocess.STDOUT).decode('utf8','replace')
@@ -71,7 +71,23 @@ def main():
   time.sleep(3)
  visible_nodes(root)
  if not found:raise RuntimeError('Legacy origin missing from map')
- print('PASS: signed v1 to v1.1 upgrade retained the saved coffee and mapped its origin')
+ print(adb('install','-r','downloads/KoffeeTrack-v1.2.0.apk'));adb('shell','am','force-stop',P)
+ print(adb('shell','am','start','-W','-n',P+'/.MainActivity'));time.sleep(12)
+ found=False
+ for attempt in range(6):
+  root=dump('08-v3-after-update');found=any('LegacyBeans' in (n.attrib.get('text','')+n.attrib.get('content-desc','')) for n in root.iter('node'))
+  if found:break
+  time.sleep(3)
+ if not found:visible_nodes(root);raise RuntimeError('Coffee missing after v1.2 upgrade')
+ node=find_text(root,'Guide')
+ if node is None:visible_nodes(root);raise RuntimeError('Guide button missing after v1.2 upgrade')
+ tap(node);time.sleep(3);found=False
+ for attempt in range(5):
+  root=dump('09-v3-guide');found=any('Coffee origins' in (n.attrib.get('text','')+n.attrib.get('content-desc','')) for n in root.iter('node'))
+  if found:break
+  time.sleep(3)
+ if not found:visible_nodes(root);raise RuntimeError('Origins guide did not open on Android')
+ print('PASS: signed v1 to v1.1 to v1.2 upgrade retained the saved coffee and opened the guide')
 try:main()
 except Exception as e:
  print('FAIL:',e,flush=True)
