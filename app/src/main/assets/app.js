@@ -11,12 +11,12 @@ const icon = n => `<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true
 const back = (action='back') => `<button class="round" data-action="${action}" aria-label="Go back">${icon('back')}</button>`;
 const brand = `<div class="brand" aria-label="Koffee Track">KOFFEE<span>TRACK</span><span style="font-size:15px">.</span></div>`;
 const btn=(text,action,cls='primary',extra='')=>`<button type="button" class="btn ${cls}" data-action="${action}" ${extra}>${text}</button>`;
-let data, screen='home', currentCoffee=null, detailTab='recipe', coffeeDraft=null, recipeDraft=null, editorStage=1, previous='home', brew=null, timerId=null, timerSound=true, taste={x:50,y:50,touched:false}, toastTimer;
+let data, lastSavedData, screen='home', currentCoffee=null, detailTab='recipe', coffeeDraft=null, recipeDraft=null, editorStage=1, previous='home', brew=null, timerId=null, timerSound=true, taste={x:50,y:50,touched:false}, toastTimer;
 const coffee=()=>data.coffees.find(c=>c.id===currentCoffee);
 const coffeeRecipes=()=>data.recipes.filter(r=>r.coffeeId===currentCoffee);
 const activeRecipe=()=>{let c=coffee();return coffeeRecipes().find(r=>r.id===c?.activeRecipeId)||coffeeRecipes()[0];};
 function notify(text){const el=$('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3000);}
-async function persist(){try{await Store.save(data);return true;}catch(e){console.error(e);notify('Could not save on this device. Try again or export a backup.');return false;}}
+async function persist(){try{const snapshot=JSON.parse(JSON.stringify(data));await Store.save(snapshot);lastSavedData=snapshot;return true;}catch(e){console.error(e);if(lastSavedData)data=JSON.parse(JSON.stringify(lastSavedData));notify('Could not save on this device. Please try again.');return false;}}
 function nav(){return `<nav class="bottom-nav" aria-label="Main navigation"><button class="nav-item active" data-action="home">${icon('bean')}<span>Coffees</span></button><button class="nav-item" data-action="guide" aria-label="Guide">${icon('book')}</button><button class="nav-item" data-action="profile" aria-label="Profile">${icon('user')}</button><button class="nav-add" data-action="new-coffee" aria-label="Add coffee">+</button></nav>`;}
 function header(withBack=false){return `<div class="topbar">${withBack?back():brand}${withBack?brand:`<button class="round" data-action="backup" aria-label="Backup and restore">${icon('save')}</button>`}${withBack?'<div style="width:46px"></div>':''}</div>`;}
 function page(body,hasNav=false){root.innerHTML=`<main class="page ${hasNav?'':'nonav'}">${body}</main>${hasNav?nav():''}`;window.scrollTo(0,0);}
@@ -119,10 +119,10 @@ root.addEventListener('click',async e=>{
   if(action==='cancel-timer'){window.appBack();return;}
   if(action==='discard-brew'){if(!confirm('Discard this completed brew?'))return;brew=null;screen='detail';detailTab='diary';render();return;}
   if(action==='save-brew'){
-    let c=coffee(),r=brew.recipe,notes=val('brewNotes').trim();
-    if($('#deductStock')?.checked){if(totalStock(c)<r.dose){notify('There is not enough stock. Uncheck stock deduction or edit the bags.');return;}let remaining=Number(r.dose);for(const b of c.bags){let used=Math.min(Number(b.remaining)||0,remaining);b.remaining=Number(((Number(b.remaining)||0)-used).toFixed(2));remaining-=used;if(remaining<=.00001)break;}}
-    data.brews.push({id:uid(),coffeeId:c.id,date:new Date().toISOString(),recipeName:r.name,method:r.method,dose:r.dose,water:r.water,temp:r.temp,grind:r.grind,grinder:r.grinder,pours:JSON.parse(JSON.stringify(r.pours)),duration:brew.elapsed,tasteTouched:taste.touched,tasteX:taste.x,tasteY:taste.y,notes});
-    if(await persist()){brew=null;screen='detail';detailTab='diary';render();notify('Brew saved to your journal');}return;
+    if(el.disabled)return;let c=coffee(),r=brew.recipe,notes=val('brewNotes').trim();
+    if($('#deductStock')?.checked){if(totalStock(c)<r.dose){notify('There is not enough stock. Uncheck stock deduction or edit the bags.');return;}el.disabled=true;let remaining=Number(r.dose);for(const b of c.bags){let used=Math.min(Number(b.remaining)||0,remaining);b.remaining=Number(((Number(b.remaining)||0)-used).toFixed(2));remaining-=used;if(remaining<=.00001)break;}}
+    el.disabled=true;data.brews.push({id:uid(),coffeeId:c.id,date:new Date().toISOString(),recipeName:r.name,method:r.method,dose:r.dose,water:r.water,temp:r.temp,grind:r.grind,grinder:r.grinder,pours:JSON.parse(JSON.stringify(r.pours)),duration:brew.elapsed,tasteTouched:taste.touched,tasteX:taste.x,tasteY:taste.y,notes});
+    if(await persist()){brew=null;screen='detail';detailTab='diary';render();notify('Brew saved to your journal');}else el.disabled=false;return;
   }
   if(action==='export-backup'){
     const json=JSON.stringify({...data,exportedAt:new Date().toISOString()},null,2);if(window.Native){Native.exportBackup(json);}else{let url=URL.createObjectURL(new Blob([json],{type:'application/json'}));let a=document.createElement('a');a.href=url;a.download='KoffeeTrack-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}return;
@@ -159,4 +159,4 @@ root.addEventListener('submit',async e=>{
 });
 window.onBackupImported=async function(raw){try{let imported=JSON.parse(raw);if(!Store.validate(imported))throw new Error('Invalid backup');if(!confirm('Replace your current journal with this backup? Export your current data first if you need to keep it.'))return;let old=data;data=imported;if(await persist()){currentCoffee=null;screen='home';render();notify('Backup restored');}else data=old;}catch(e){notify('This file is not a valid Koffee Track backup.');}};
 $('#backupInput').addEventListener('change',async e=>{let f=e.target.files?.[0];if(f)window.onBackupImported(await f.text());e.target.value='';});
-Store.open().then(x=>{data=x;render();}).catch(e=>{console.error(e);root.innerHTML='<main class="page"><h1>Unable to open your journal</h1><p>Data storage could not be opened. Restart the app and try again. Your existing data has not been intentionally changed.</p></main>';});
+Store.open().then(x=>{data=x;lastSavedData=JSON.parse(JSON.stringify(x));render();}).catch(e=>{console.error(e);root.innerHTML='<main class="page"><h1>Unable to open your journal</h1><p>Data storage could not be opened. Restart the app and try again. Your existing data has not been intentionally changed.</p></main>';});

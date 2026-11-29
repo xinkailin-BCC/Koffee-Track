@@ -58,3 +58,39 @@ jobs:
             tests/home.png
             tests/timer.png
           if-no-files-found: ignore
+
+  android-smoke-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: KoffeeTrack-unsigned-build
+          path: artifact
+      - name: Sign temporary APK for emulator
+        run: |
+          keytool -genkeypair -alias test -keyalg RSA -keysize 2048 -validity 1 -keystore /tmp/test.p12 -storepass testpass -keypass testpass -dname 'CN=Emulator Test'
+          java -jar artifact/apksigner.jar sign --ks /tmp/test.p12 --ks-key-alias test --ks-pass pass:testpass --key-pass pass:testpass --out artifact/KoffeeTrack-test.apk artifact/KoffeeTrack-aligned-unsigned.apk
+      - name: Enable emulator acceleration
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod a+rw /dev/kvm; fi
+      - name: Install and start on Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r artifact/KoffeeTrack-test.apk
+            adb shell am start -W -n app.koffeetrack.mobile/.MainActivity
+            sleep 10
+            adb shell uiautomator dump /sdcard/window.xml
+            adb exec-out cat /sdcard/window.xml > /tmp/koffee-ui.xml
+            cat /tmp/koffee-ui.xml
+            grep -q 'Your coffees' /tmp/koffee-ui.xml
