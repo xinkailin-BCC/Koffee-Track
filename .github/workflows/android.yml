@@ -96,13 +96,7 @@ jobs:
             adb exec-out cat /sdcard/window.xml > /tmp/koffee-ui.xml
             adb exec-out screencap -p > /tmp/koffee-android.png
             adb logcat -d -t 4000 > /tmp/koffee-android.log
-            if grep -q 'Your coffees' /tmp/koffee-ui.xml; then
-              echo 'App home detected through Android accessibility.'
-            else
-              if ! command -v tesseract >/dev/null; then sudo apt-get install -y tesseract-ocr; fi
-              tesseract /tmp/koffee-android.png stdout --psm 6 2>/dev/null | tee /tmp/koffee-ocr.txt
-              grep -Eiq 'KOFFEE|Good coffee' /tmp/koffee-ocr.txt
-            fi
+            if grep -q 'Your coffees' /tmp/koffee-ui.xml; then echo 'App home detected through Android accessibility.'; else command -v tesseract >/dev/null || sudo apt-get install -y tesseract-ocr; tesseract /tmp/koffee-android.png stdout --psm 6 2>/dev/null | tee /tmp/koffee-ocr.txt; grep -Eiq 'KOFFEE|Good coffee' /tmp/koffee-ocr.txt; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
