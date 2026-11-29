@@ -53,6 +53,7 @@ jobs:
           node tests/e2e.cjs
           node tests/features.cjs
           node tests/migration.cjs
+          node tests/origins.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,6 +64,8 @@ jobs:
             tests/profile.png
             tests/calculator.png
             tests/map.png
+            tests/guide.png
+            tests/origin-yemen.png
           if-no-files-found: ignore
 
   android-smoke-test:

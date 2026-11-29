@@ -17,9 +17,9 @@ The APK uses the same application ID and a consistent private signing key so com
 - A brewing timer with cumulative water targets, a timeline, pause/resume and optional sound.
 - Post-brew tasting chart, notes and a per-coffee journal. Optionally deduct the dose from the recorded stock.
 - Export and restore the full journal as JSON. No account or internet connection is required.
-- Profile: method-grouped recipe templates (edit and delete), estimated daily caffeine from saved brews and manual entries, and a caffeine / coffee-bean cost calculator.
+- Profile: create, edit and delete method-grouped recipe templates, estimated daily caffeine from saved brews and manual entries, and a caffeine / coffee-bean cost calculator.
 - Offline world map: coffee origins are detected from existing origin text, with an optional manual country override.
-- The educational coffee Guide is a placeholder for a future update.
+- Coffee origins guide: 48 origin profiles and 144 regional entries with an offline map, search, varieties, reported processes, local history and source links. The guide itself works offline; links to Coffee Info and its photos open in the phone's browser and require internet access.
 
 ## Caffeine estimate
 
