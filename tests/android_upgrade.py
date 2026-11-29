@@ -55,12 +55,22 @@ def main():
  if not any('LegacyBeans' in (n.attrib.get('text','')+n.attrib.get('content-desc','')) for n in root.iter('node')):raise RuntimeError('v1 did not save coffee')
  print(adb('install','-r','downloads/KoffeeTrack-v1.1.0.apk'));adb('shell','am','force-stop',P)
  print(adb('shell','am','start','-W','-n',P+'/.MainActivity'));time.sleep(12)
- root=dump('06-v2-after-update');visible_nodes(root)
- if not any('LegacyBeans' in (n.attrib.get('text','')+n.attrib.get('content-desc','')) for n in root.iter('node')):raise RuntimeError('Coffee missing after upgrade')
+ found=False
+ for attempt in range(6):
+  root=dump('06-v2-after-update');found=any('LegacyBeans' in (n.attrib.get('text','')+n.attrib.get('content-desc','')) for n in root.iter('node'))
+  if found:break
+  time.sleep(3)
+ visible_nodes(root)
+ if not found:raise RuntimeError('Coffee missing after upgrade')
  node=find_text(root,'Coffee map')
  if node is None:raise RuntimeError('Map shortcut missing after upgrade')
- tap(node);time.sleep(3);root=dump('07-v2-map');visible_nodes(root)
- if not any('Yemen' in (n.attrib.get('text','')+n.attrib.get('content-desc','')) for n in root.iter('node')):raise RuntimeError('Legacy origin missing from map')
+ tap(node);time.sleep(3);found=False
+ for attempt in range(5):
+  root=dump('07-v2-map');found=any('Yemen' in (n.attrib.get('text','')+n.attrib.get('content-desc','')) for n in root.iter('node'))
+  if found:break
+  time.sleep(3)
+ visible_nodes(root)
+ if not found:raise RuntimeError('Legacy origin missing from map')
  print('PASS: signed v1 to v1.1 upgrade retained the saved coffee and mapped its origin')
 try:main()
 except Exception as e:
