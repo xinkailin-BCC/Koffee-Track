@@ -46,6 +46,7 @@ const assert=require('node:assert/strict');
   await page.getByRole('button',{name:/Yemen.*Mocha Mattari/}).click();
   assert.match(await page.locator('main').innerText(),/Bani Matar/);
   assert.match(await page.locator('main').innerText(),/Mocha/);
+  await page.locator('.origin-photo img').waitFor();assert.equal(await page.locator('.origin-photo img').evaluate(img=>img.naturalWidth>0),true);
   await page.screenshot({path:'tests/origin-yemen.png',fullPage:true});
   await page.getByRole('button',{name:'Go back'}).click();
   await page.locator('#originSearch').fill('no-such-region');assert.equal(await page.locator('.origin-card:visible').count(),0);assert.equal(await page.locator('#originEmpty:visible').count(),1);
