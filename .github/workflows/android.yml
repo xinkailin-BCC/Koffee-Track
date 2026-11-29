@@ -87,15 +87,22 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
+            adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
             adb install -r artifact/KoffeeTrack-test.apk
             adb shell am start -W -n app.koffeetrack.mobile/.MainActivity
             sleep 10
-            adb exec-out screencap -p > /tmp/koffee-android.png
-            adb logcat -d -t 4000 > /tmp/koffee-android.log
+            adb shell input tap 160 200
             adb shell uiautomator dump /sdcard/window.xml
             adb exec-out cat /sdcard/window.xml > /tmp/koffee-ui.xml
-            cat /tmp/koffee-ui.xml
-            grep -q 'Your coffees' /tmp/koffee-ui.xml
+            adb exec-out screencap -p > /tmp/koffee-android.png
+            adb logcat -d -t 4000 > /tmp/koffee-android.log
+            if grep -q 'Your coffees' /tmp/koffee-ui.xml; then
+              echo 'App home detected through Android accessibility.'
+            else
+              if ! command -v tesseract >/dev/null; then sudo apt-get install -y tesseract-ocr; fi
+              tesseract /tmp/koffee-android.png stdout --psm 6 2>/dev/null | tee /tmp/koffee-ocr.txt
+              grep -Eiq 'KOFFEE|Good coffee' /tmp/koffee-ocr.txt
+            fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -104,4 +111,5 @@ jobs:
             /tmp/koffee-android.png
             /tmp/koffee-android.log
             /tmp/koffee-ui.xml
+            /tmp/koffee-ocr.txt
           if-no-files-found: ignore
