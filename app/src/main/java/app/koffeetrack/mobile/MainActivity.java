@@ -116,5 +116,5 @@ public class MainActivity extends Activity {
             } catch (Exception ex) { toast("Backup could not be opened"); }
         }
     }
-    @Override public void onBackPressed() { web.evaluateJavascript("window.appBack && window.appBack()", null); }
+    @Override public void onBackPressed() { web.evaluateJavascript("window.appBack ? window.appBack() : false", result -> { if ("false".equals(result)) finish(); }); }
 }

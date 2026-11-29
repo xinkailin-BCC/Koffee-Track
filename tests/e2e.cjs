@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
   const context=await browser.newContext({viewport:{width:393,height:852},deviceScaleFactor:1});
   const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/');
+  await page.getByRole('button',{name:'Add a coffee'}).waitFor();
+  assert.equal(await page.evaluate(()=>window.appBack()),false);
   await page.getByRole('button',{name:'Add a coffee'}).click();
   await page.locator('#coffeeName').fill('Avanguardia X');
   await page.locator('#coffeeOrigin').fill('Yemen');
