@@ -39,4 +39,4 @@ Minimum Android version: Android 8.0 (API 26). App target: API 34. Actual device
 
 The Yemen guide includes a resized copy of [Canbel’s Arabic coffee-pot photograph](https://commons.wikimedia.org/wiki/File:A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-The Hawaii guide includes [Ekrem Canli’s Kona coffee photograph](https://commons.wikimedia.org/wiki/File:Kona_Coffee_fruits(2).jpg), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); it is cropped for display.
+The Hawaii guide includes [Ekrem Canli’s Kona coffee photograph](https://commons.wikimedia.org/wiki/File:Kona_Coffee_fruits(2).jpg), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); it has been resized and is cropped for display.
