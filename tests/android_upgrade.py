@@ -29,12 +29,20 @@ def main():
  adb('shell','pm','disable-user','--user','0','com.google.android.apps.nexuslauncher')
  print(adb('install','-r','downloads/KoffeeTrack-v1.0.0.apk'))
  print(adb('shell','am','start','-W','-n',P+'/.MainActivity'));time.sleep(12)
- root=dump('01-v1-home');visible_nodes(root);node=find_text(root,'Add coffee')
- if node is None:raise RuntimeError('Cannot find add coffee on v1')
+ node=None
+ for attempt in range(6):
+  root=dump('01-v1-home');node=find_text(root,'Add coffee')
+  if node is not None:break
+  time.sleep(3)
+ if node is None:visible_nodes(root);raise RuntimeError('Cannot find add coffee on v1')
  tap(node);time.sleep(2);root=dump('02-v1-form');visible_nodes(root)
  for index,value in enumerate(['LegacyBeans','Yemen','OldRoaster']):
-  root=dump('03-field-'+str(index));inputs=[n for n in root.iter('node') if n.attrib.get('class','').endswith('EditText') and n.attrib.get('bounds')!='[0,0][0,0]']
-  if len(inputs)<3:raise RuntimeError('Expected three visible text fields, found '+str(len(inputs)))
+  inputs=[]
+  for attempt in range(4):
+   root=dump('03-field-'+str(index));inputs=[n for n in root.iter('node') if n.attrib.get('class','').endswith('EditText') and n.attrib.get('bounds')!='[0,0][0,0]']
+   if len(inputs)>=3:break
+   time.sleep(2)
+  if len(inputs)<3:visible_nodes(root);raise RuntimeError('Expected three visible text fields, found '+str(len(inputs)))
   tap(inputs[index]);adb('shell','input','text',value);time.sleep(.5);adb('shell','input','keyevent','4');time.sleep(.5)
  for attempt in range(8):
   root=dump('04-seek-save-'+str(attempt));node=find_text(root,'Save coffee')
