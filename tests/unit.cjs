@@ -10,6 +10,7 @@ assert.equal(calc("defaultCaffeineRate('V60')"),10.19);assert.equal(calc("Math.r
 assert.equal(calc("allTemplates().filter(t=>methodKey(t.method)===methodKey('V60')).length"),2);assert.equal(calc("allTemplates().filter(t=>methodKey(t.method)===methodKey('French press')).length"),1);
 calc("calculator={method:'V60',dose:'15',cups:'2',price:'15',weight:'250',rate:'10.19'}");assert.equal(calc('calcNumbers().costCup'),.9);assert.equal(calc('Math.round(calcNumbers().daily)'),306);
 assert.equal(calc('WORLD_COUNTRIES.length'),176);assert.equal(calc('WORLD_COUNTRIES.every(x=>Number.isFinite(x.x)&&Number.isFinite(x.y))'),true);
+assert.equal(calc("ORIGINS.find(o=>o.id==='mexico').continent"),'North America');
 assert.equal(calc('ORIGINS.length'),48);assert.equal(calc('ORIGINS.reduce((n,x)=>n+x.regions.length,0)'),144);
 assert.equal(calc("ORIGINS.every(o=>o.url.startsWith('https://coffee-infos.com/en/origins/')&&originPlace(o)&&o.regions.every(r=>r.altitude&&r.processes.length))"),true);
 assert.equal(calc("originSearchText(ORIGINS.find(o=>o.id==='ethiopia')).includes('yirgacheffe')"),true);

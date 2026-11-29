@@ -19,7 +19,7 @@ The APK uses the same application ID and a consistent private signing key so com
 - Export and restore the full journal as JSON. No account or internet connection is required.
 - Profile: create, edit and delete method-grouped recipe templates, estimated daily caffeine from saved brews and manual entries, and a caffeine / coffee-bean cost calculator.
 - Offline world map: coffee origins are detected from existing origin text, with an optional manual country override.
-- Coffee origins guide: 48 origin profiles and 144 regional entries with an offline map, search, varieties, reported processes, local history and source links. The guide itself works offline; one credited Yemen profile image is included; links to Coffee Info and the other photos open in the phone's browser and require internet access.
+- Coffee origins guide: 48 origin profiles and 144 regional entries with an offline map, search, varieties, reported processes, local history and source links. The guide itself works offline; credited Yemen and Hawaii profile images are included; links to Coffee Info and the other photos open in the phone's browser and require internet access.
 
 ## Caffeine estimate
 
@@ -38,3 +38,5 @@ The `Build Android APK` workflow builds an **unsigned** APK and provides `apksig
 Minimum Android version: Android 8.0 (API 26). App target: API 34. Actual device behavior can vary by device and Android version.
 
 The Yemen guide includes a resized copy of [Canbel’s Arabic coffee-pot photograph](https://commons.wikimedia.org/wiki/File:A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The Hawaii guide includes [Ekrem Canli’s Kona coffee photograph](https://commons.wikimedia.org/wiki/File:Kona_Coffee_fruits(2).jpg), licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); it is cropped for display.
