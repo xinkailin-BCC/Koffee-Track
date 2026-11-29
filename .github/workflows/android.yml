@@ -90,7 +90,18 @@ jobs:
             adb install -r artifact/KoffeeTrack-test.apk
             adb shell am start -W -n app.koffeetrack.mobile/.MainActivity
             sleep 10
+            adb exec-out screencap -p > /tmp/koffee-android.png
+            adb logcat -d -t 4000 > /tmp/koffee-android.log
             adb shell uiautomator dump /sdcard/window.xml
             adb exec-out cat /sdcard/window.xml > /tmp/koffee-ui.xml
             cat /tmp/koffee-ui.xml
             grep -q 'Your coffees' /tmp/koffee-ui.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-screen-and-log
+          path: |
+            /tmp/koffee-android.png
+            /tmp/koffee-android.log
+            /tmp/koffee-ui.xml
+          if-no-files-found: ignore
