@@ -17,7 +17,15 @@ The APK uses the same application ID and a consistent private signing key so com
 - A brewing timer with cumulative water targets, a timeline, pause/resume and optional sound.
 - Post-brew tasting chart, notes and a per-coffee journal. Optionally deduct the dose from the recorded stock.
 - Export and restore the full journal as JSON. No account or internet connection is required.
-- Guide and profile are placeholders for a future update.
+- Profile: method-grouped recipe templates (edit and delete), estimated daily caffeine from saved brews and manual entries, and a caffeine / coffee-bean cost calculator.
+- Offline world map: coffee origins are detected from existing origin text, with an optional manual country override.
+- The educational coffee Guide is a placeholder for a future update.
+
+## Caffeine estimate
+
+The caffeine calculator and profile total are rough estimates, not measurements or medical advice. A saved brew is assumed fully consumed unless the fraction is edited in the caffeine screen; old journal entries use the same assumption. Add other caffeine sources manually. For new brews and old entries without a custom rate, the defaults (mg caffeine in drink / g dry coffee) come from a single set of experimental brews in Angeloni et al. 2019, Table 4: V60 10.19, AeroPress 10.14, French press 6.89, cold brew 9.67, Moka 10.17 and specialty espresso 8.50. For methods not measured, the V60 figure is only a placeholder. Actual values vary widely with beans and brewing; rates and amounts can be adjusted per brew. Source: https://doi.org/10.1016/j.foodres.2018.10.022. The calculator and cost layout were inspired by https://coffee-infos.com/en/calculator; bean cost per cup = dose × bag price / bag weight, with 30 days per month.
+
+The offline map uses public-domain Natural Earth 1:110m country geometry: https://www.naturalearthdata.com/about/terms-of-use/.
 
 Pour durations are **intervals**, in seconds, and water values in the editor are the grams **added at each pour**. The timer displays the cumulative scale target. The last interval includes drawdown and ends with a prompt to remove the brewer.
 

@@ -7,7 +7,7 @@ const Store = (() => {
     const str = x => typeof x === 'string';
     const finite = x => typeof x === 'number' && Number.isFinite(x);
     const goodRecipe = r => r && str(r.id) && str(r.name) && str(r.method) && finite(r.dose) && r.dose > 0 && finite(r.water) && r.water > 0 && finite(r.temp) && Array.isArray(r.pours) && r.pours.length > 0 && r.pours.length <= 20 && r.pours.every(p => finite(p.water) && p.water > 0 && finite(p.seconds) && p.seconds > 0);
-    return x.coffees.every(c => c && str(c.id) && str(c.name) && str(c.origin) && str(c.roaster) && Array.isArray(c.notes) && c.notes.every(str) && Array.isArray(c.bags) && c.bags.every(b => b && finite(b.remaining) && b.remaining >= 0)) &&
+    return (x.hiddenBuiltinIds === undefined || (Array.isArray(x.hiddenBuiltinIds) && x.hiddenBuiltinIds.every(str))) && (x.caffeineIntakes === undefined || (Array.isArray(x.caffeineIntakes) && x.caffeineIntakes.every(i => i && str(i.id) && str(i.title) && str(i.date) && finite(i.mg) && i.mg >= 0))) && x.coffees.every(c => c && str(c.id) && str(c.name) && str(c.origin) && str(c.roaster) && Array.isArray(c.notes) && c.notes.every(str) && Array.isArray(c.bags) && c.bags.every(b => b && finite(b.remaining) && b.remaining >= 0)) &&
       x.recipes.every(r => goodRecipe(r) && str(r.coffeeId)) && x.templates.every(goodRecipe) &&
       x.brews.every(b => b && str(b.id) && str(b.coffeeId) && str(b.date) && str(b.recipeName) && str(b.method) && finite(b.dose) && finite(b.water) && finite(b.temp) && finite(b.duration));
   }
