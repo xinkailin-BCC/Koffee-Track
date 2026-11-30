@@ -7,7 +7,14 @@ function calc(s){return vm.runInContext(s,sandbox)}
 calc("data=ensureState({format:'koffee-track',schema:1,coffees:[],recipes:[],brews:[],templates:[]})");
 assert.equal(calc("countryFor({origin:'Yémen'}).id"),'YEM');assert.equal(calc("countryFor({origin:'Yemen, Bura'}).id"),'YEM');assert.equal(calc("countryFor({origin:'not a country'})"),null);assert.equal(calc("countryFor({origin:'unknown',mapCountry:'YEM'}).id"),'YEM');
 assert.equal(calc("defaultCaffeineRate('V60')"),10.19);assert.equal(calc("Math.round(caffeineForBrew({dose:20,method:'V60',caffeineFraction:0.5}))"),102);
-assert.equal(calc("allTemplates().filter(t=>methodKey(t.method)===methodKey('V60')).length"),2);assert.equal(calc("allTemplates().filter(t=>methodKey(t.method)===methodKey('French press')).length"),1);
+assert.equal(calc("allTemplates().filter(t=>methodKey(t.method)===methodKey('V60')).length"),7);assert.equal(calc("allTemplates().filter(t=>methodKey(t.method)===methodKey('French press')).length"),1);
+assert.equal(calc("BUILTINS.filter(t=>t.id.startsWith('beean-')).length"),10);
+assert.equal(calc("BUILTINS.every(t=>t.pours.reduce((n,p)=>n+p.water,0)===t.water && t.pours.every(p=>p.seconds>0))"),true);
+assert.equal(calc("BUILTINS.find(t=>t.id==='beean-nas-ufo').pours[1].water"),0);
+assert.equal(calc("currentStep(58,BUILTINS.find(t=>t.id==='beean-nas-ufo').pours).index"),1);
+assert.equal(calc("stepText(BUILTINS.find(t=>t.id==='beean-nas-ufo').pours[1],100)"),'Close the switch');
+const validate=vm.runInNewContext(fs.readFileSync('app/src/main/assets/database.js','utf8')+';Store.validate');
+assert.equal(validate(calc("({format:'koffee-track',schema:1,coffees:[],recipes:[],brews:[],templates:[BUILTINS.find(t=>t.id==='beean-nas-ufo')]})")),true);
 calc("calculator={method:'V60',dose:'15',cups:'2',price:'15',weight:'250',rate:'10.19'}");assert.equal(calc('calcNumbers().costCup'),.9);assert.equal(calc('Math.round(calcNumbers().daily)'),306);
 assert.equal(calc('WORLD_COUNTRIES.length'),176);assert.equal(calc('WORLD_COUNTRIES.every(x=>Number.isFinite(x.x)&&Number.isFinite(x.y))'),true);
 assert.equal(calc("ORIGINS.find(o=>o.id==='mexico').continent"),'North America');

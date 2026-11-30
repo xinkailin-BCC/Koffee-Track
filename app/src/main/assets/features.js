@@ -5,7 +5,7 @@ function ensureState(d){
   if(!Array.isArray(d.caffeineIntakes))d.caffeineIntakes=[];
   return d;
 }
-const METHOD_NAMES=['V60','AeroPress','French press','Espresso','Moka pot','Cold brew','Cold drip','Chemex'];
+const METHOD_NAMES=['V60','Hario Switch','April Brewer','UFO Dripper + Hario Switch','AeroPress','French press','Espresso','Moka pot','Cold brew','Cold drip','Chemex'];
 function cleanText(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
 function methodKey(value){let s=cleanText(value);if(['hario v60','pour over','pourover','v60 pour over'].includes(s))return 'v60';if(['frenchpress','cafetiere'].includes(s))return 'french press';if(['moka','moka pot','stovetop'].includes(s))return 'moka pot';if(s==='aero press')return 'aeropress';return s;}
 function allTemplates(){
@@ -19,7 +19,7 @@ function showTemplates(){
   const all=allTemplates(), groups=[];
   for(const t of all){const key=methodKey(t.method);let g=groups.find(x=>x.key===key);if(!g){g={key,name:t.method,items:[]};groups.push(g)}g.items.push(t)}
   groups.sort((a,b)=>a.name.localeCompare(b.name));
-  const contents=groups.map(g=>`<section><div class="section-head"><h2>${esc(g.name)}</h2><span>${g.items.length} ${g.items.length===1?'template':'templates'}</span></div>${g.items.map(t=>`<article class="template-card"><div><strong>${esc(t.name)}</strong><div class="hint">${fmt(t.dose)} g coffee · ${fmt(t.water)} g water · ${fmt(t.temp)} °C · ${t.pours.length} ${t.pours.length===1?'step':'steps'}</div></div><div class="template-actions"><button class="text-button" data-action="edit-template" data-id="${esc(t.id)}">Edit</button><button class="text-button danger" data-action="delete-template" data-id="${esc(t.id)}">Delete</button></div></article>`).join('')}</section>`).join('');
+  const contents=groups.map(g=>`<section><div class="section-head"><h2>${esc(g.name)}</h2><span>${g.items.length} ${g.items.length===1?'template':'templates'}</span></div>${g.items.map(t=>`<article class="template-card"><div><strong>${esc(t.name)}</strong><div class="hint">${fmt(t.dose)} g coffee · ${fmt(t.water)} g water · ${fmt(t.temp)} °C · ${t.pours.length} ${t.pours.length===1?'step':'steps'}</div>${/^https:\/\//.test(t.source||'')?`<a class="hint" href="${esc(t.source)}">Recipe source ↗</a>`:''}</div><div class="template-actions"><button class="text-button" data-action="edit-template" data-id="${esc(t.id)}">Edit</button><button class="text-button danger" data-action="delete-template" data-id="${esc(t.id)}">Delete</button></div></article>`).join('')}</section>`).join('');
   page(`${header(true)}<p class="eyebrow">YOUR RECIPE LIBRARY</p><h1 class="form-title">Recipe guide.</h1><p class="subtitle">Templates are grouped by brewing method. Editing one won’t change recipes you already saved to a coffee.</p><div class="template-create">${btn('+ New template','new-template','primary full')}</div>${contents||'<div class="empty-state" style="margin-top:24px">No templates saved yet. Create your first template above.</div>'}${data.hiddenBuiltinIds.length?`<div style="margin-top:25px">${btn('Restore removed built-in templates','restore-templates','light full')}</div>`:''}`);
 }
 function topCount(items){const map=new Map();for(const item of items){let key=String(item||'').trim();if(key)map.set(key,(map.get(key)||0)+1)}return [...map].sort((a,b)=>b[1]-a[1])[0];}

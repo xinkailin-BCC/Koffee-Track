@@ -14,6 +14,7 @@ The APK uses the same application ID and a consistent private signing key so com
 
 - Coffee cards and editable bag details, photo, tasting tags, rating, and per-bag stock and roast date.
 - Multiple recipes per coffee, built-in and saved templates, editable doses, water, temperature, grinder and pour schedule.
+- Ten additional source-linked templates from Beean Coffee's community recipe listing: V60, Hario Switch, April Brewer and the UFO Dripper with Switch. The April two-pour profile follows April Coffee's official 12 g / 200 g demonstration. Recipe steps now include timed instructions for valve changes, swirling and waiting; a step with no water keeps the scale target unchanged.
 - A brewing timer with cumulative water targets, a timeline, pause/resume and optional sound.
 - Post-brew tasting chart, notes and a per-coffee journal. Optionally deduct the dose from the recorded stock.
 - Export and restore the full journal as JSON. No account or internet connection is required.
@@ -28,6 +29,7 @@ The caffeine calculator and profile total are rough estimates, not measurements 
 The offline map uses public-domain Natural Earth 1:110m country geometry: https://www.naturalearthdata.com/about/terms-of-use/.
 
 Pour durations are **intervals**, in seconds, and water values in the editor are the grams **added at each pour**. The timer displays the cumulative scale target. The last interval includes drawdown and ends with a prompt to remove the brewer.
+Temperature changes within a recipe (for example, Kasuya's Devil Switch) are stated in the step instructions; the temperature field is the starting temperature. Sources can be opened from the template list and from a saved recipe's step view. Suggested grind settings and finish times are starting points and may need adjusting to the coffee and equipment.
 
 ## Build and updates
 
