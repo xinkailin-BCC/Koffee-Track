@@ -32,6 +32,21 @@ const assert=require('node:assert/strict');
   await page.getByRole('button',{name:'Guide',exact:true}).click();
   assert.equal(await page.locator('.origin-card').count(),48);assert.match(await page.locator('#originCount').innerText(),/48 origins/);
   assert.equal(await page.locator('.origin-point[data-action]').count(),48);
+  for(const width of [320,360,393]){
+    await page.setViewportSize({width,height:852});
+    const bounds=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,cards:[...document.querySelectorAll('.origin-card')].map(card=>card.getBoundingClientRect().right)}));
+    assert.ok(bounds.scroll<=bounds.viewport,`Guide overflows ${width}px viewport: ${JSON.stringify(bounds)}`);
+    assert.ok(bounds.cards.every(right=>right<=bounds.viewport),`Origin card extends beyond ${width}px viewport`);
+  }
+  await page.locator('.origin-card').filter({hasText:'Democratic Republic of the Congo'}).click();
+  await page.locator('.origin-region').first().locator('summary').click();
+  for(const width of [320,360,393]){
+    await page.setViewportSize({width,height:852});
+    const bounds=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,facts:[...document.querySelectorAll('.region-facts p')].map(el=>el.getBoundingClientRect().right)}));
+    assert.ok(bounds.scroll<=bounds.viewport,`Expanded origin overflows ${width}px viewport: ${JSON.stringify(bounds)}`);
+    assert.ok(bounds.facts.every(right=>right<=bounds.viewport),`Region details extend beyond ${width}px viewport`);
+  }
+  await page.getByRole('button',{name:'Go back'}).click();
   await page.screenshot({path:'tests/guide.png'});
   await page.locator('#originSearch').fill('Yirgacheffe');
   assert.equal(await page.locator('.origin-card:visible').count(),1);
